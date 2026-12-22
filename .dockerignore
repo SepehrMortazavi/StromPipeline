@@ -1,0 +1,12 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src
+!sql
+!transform
+**/__pycache__
+transform/target
+transform/logs
+transform/.user.yml
