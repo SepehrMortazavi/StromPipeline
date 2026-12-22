@@ -1,0 +1,28 @@
+name: Deploy to AWS
+
+# Started by hand. Builds the image and pushes it with the tag "release", which the scheduled task
+# uses. Needs the repository variables AWS_ROLE_ARN and ECR_REPOSITORY, see docs/Deployment.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: ${{ vars.ECR_REPOSITORY }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - uses: aws-actions/amazon-ecr-login@v2.2.1
+      - run: docker build --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:release" .
+      - run: docker push --all-tags "$IMAGE"

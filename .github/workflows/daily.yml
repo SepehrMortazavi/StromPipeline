@@ -1,0 +1,70 @@
+name: Daily report
+
+# Loads the last weeks from the public APIs into a temporary database, runs all quality checks and
+# publishes the report with GitHub Pages. The run fails if a check fails, and the page then keeps
+# showing the last good report.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Number of days to load
+        default: "35"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: strom
+          POSTGRES_USER: strom
+          POSTGRES_PASSWORD: daily
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U strom"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      STROM_DB_PASSWORD: daily
+      DAYS: ${{ inputs.days || '35' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - name: Load, build and test
+        run: uv run strom run --days "$DAYS"
+      - name: Write the report
+        run: uv run strom report --out site
+      - name: Write the model documentation
+        run: |
+          uv run dbt docs generate --static --project-dir transform --profiles-dir transform
+          cp transform/target/static_index.html site/models.html
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
