@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>German electricity market report</title>
+<style>
+:root { color-scheme: light; $light }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; $dark } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 20px 64px; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 48px 0 2px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.sub, small, footer { color: var(--muted); }
+.banner { border: 1px solid var(--grid); border-left: 4px solid var(--solar); padding: 8px 12px; margin: 16px 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; margin-top: 28px; }
+.tiles span { display: block; font-size: .875rem; }
+.tiles strong { font-size: 2rem; line-height: 1.2; margin-right: 6px; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 620px; height: auto; font-size: 12px; }
+.hit:hover, .hit:focus { fill: var(--muted); fill-opacity: .14; outline: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .875rem; color: var(--muted); margin-bottom: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child { text-align: left; }
+thead th { color: var(--muted); font-weight: 500; }
+tbody th { font-weight: 500; }
+summary { cursor: pointer; margin-top: 40px; }
+#tip { position: fixed; display: none; pointer-events: none; max-width: 260px; background: var(--text); color: var(--surface); padding: 6px 10px; border-radius: 6px; font-size: .8125rem; }
+#tip b { display: block; }
+footer { margin-top: 48px; font-size: .875rem; }
+a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>German electricity market</h1>
+<p class="sub">$period. Created $created.</p>
+$banner
+<div class="tiles">$tiles</div>
+
+<h2>Day ahead price</h2>
+<p class="sub">EUR per MWh. The line is the daily mean, the area spans the lowest to the highest hour.</p>
+<div class="scroll"><svg viewBox="$view" role="img" aria-label="Daily day ahead price">$price</svg></div>
+
+<h2>Generation by source</h2>
+<p class="sub">GWh per day.</p>
+<div class="legend">$legend</div>
+<div class="scroll"><svg viewBox="$view" role="img" aria-label="Daily generation by source">$mix</svg></div>
+
+<h2>Capture rate</h2>
+<p class="sub">What a technology earns per MWh, compared with the average price of the same hours. Below 100 percent means that it produces mostly when electricity is cheap.</p>
+<div class="scroll">$capture</div>
+
+<details>
+<summary>Show all daily values</summary>
+<div class="scroll">$table</div>
+</details>
+
+<footer>
+<p>Built by <a href="https://github.com/SepehrMortazavi/StromPipeline">StromPipeline</a>. Generation: <a href="https://energy-charts.info">Energy-Charts.info</a>, CC BY 4.0. Prices: Bundesnetzagentur | <a href="https://www.smard.de">SMARD.de</a>, CC BY 4.0. Weather: <a href="https://open-meteo.com">Open-Meteo.com</a>, CC BY 4.0. Values are aggregated.</p>
+</footer>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const tip = document.getElementById("tip");
+function show(target, x, y) {
+  const [title, detail] = JSON.parse(target.dataset.tip);
+  const name = document.createElement("b");
+  name.textContent = title;
+  tip.replaceChildren(name, detail);
+  tip.style.display = "block";
+  const left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = Math.max(8, y - tip.offsetHeight - 14) + "px";
+}
+const hide = () => { tip.style.display = "none"; };
+for (const target of document.querySelectorAll(".hit")) {
+  target.addEventListener("pointermove", event => show(target, event.clientX, event.clientY));
+  target.addEventListener("focus", () => {
+    const box = target.getBoundingClientRect();
+    show(target, box.left, box.top + 40);
+  });
+  target.addEventListener("pointerleave", hide);
+  target.addEventListener("blur", hide);
+}
+</script>
+</body>
+</html>
