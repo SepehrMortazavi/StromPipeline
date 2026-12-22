@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: stg_power
+    description: Readings of all known series, joined with their meaning.
+    columns:
+      - name: series_name
+        data_tests: [not_null]
+      - name: measured_at
+        data_tests: [not_null]
+      - name: value
+        description: Megawatt for power series, percent for shares.
+        data_tests: [not_null]
+
+  - name: stg_prices
+    description: Day ahead prices of the German and Luxembourg bidding zone.
+    columns:
+      - name: measured_at
+        description: Start of the delivery interval.
+        data_tests: [unique, not_null]
+      - name: price_eur_mwh
+        description: Auction price. The limits are those of the European day ahead auction.
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: { min_value: -500, max_value: 5000 }
+
+  - name: stg_weather
+    description: Hourly weather, with radiation moved to the hour in which it was received.
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [location_id, hour_utc]
+    columns:
+      - name: temperature_c
+        data_tests:
+          - within_range:
+              arguments: { min_value: -45, max_value: 50 }
+      - name: wind_speed_ms
+        data_tests:
+          - within_range:
+              arguments: { min_value: 0, max_value: 75 }
+      - name: radiation_wm2
+        data_tests:
+          - within_range:
+              arguments: { min_value: 0, max_value: 1400 }
+
+unit_tests:
+  - name: radiation_belongs_to_the_preceding_hour
+    model: stg_weather
+    given:
+      - input: source('raw', 'weather_readings')
+        rows:
+          - { location_id: ulm, measured_at: "2026-06-01 09:00+00", radiation_wm2: 100 }
+          - { location_id: ulm, measured_at: "2026-06-01 10:00+00", radiation_wm2: 300 }
+          - { location_id: ulm, measured_at: "2026-06-01 12:00+00", radiation_wm2: 500 }
+    expect:
+      rows:
+        - { hour_utc: "2026-06-01 09:00+00", radiation_wm2: 300 }
+        - { hour_utc: "2026-06-01 10:00+00", radiation_wm2: null }
+        - { hour_utc: "2026-06-01 12:00+00", radiation_wm2: null }

@@ -1,0 +1,45 @@
+version: 2
+
+seeds:
+  - name: production_types
+    description: >
+      Meaning of every series that the power source publishes. The renewable fraction of waste is
+      one half, which reproduces the renewable share that Energy-Charts publishes.
+    config:
+      column_types:
+        series_name: text
+        renewable_fraction: numeric
+    columns:
+      - name: series_name
+        description: Name of the series exactly as published.
+        data_tests: [unique, not_null]
+      - name: series_kind
+        description: What the series measures.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [generation, consumption, exchange, load, indicator]
+      - name: production_type
+        description: Short identifier of the technology, only for generation.
+        data_tests: [unique]
+      - name: category
+        description: Group of technologies used in reports.
+      - name: renewable_fraction
+        description: Part of the generation that counts as renewable, from 0 to 1.
+
+  - name: weather_locations
+    description: >
+      Reference locations for the weather data. The Python code reads the same file to build its
+      requests, so a new location only has to be added here.
+    columns:
+      - name: location_id
+        description: Identifier of the location.
+        data_tests: [unique, not_null]
+      - name: represents
+        description: The technology or purpose that the location stands for.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [wind_onshore, wind_offshore, solar, demand]

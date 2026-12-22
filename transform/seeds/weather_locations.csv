@@ -1,0 +1,15 @@
+location_id,location_name,region,latitude,longitude,represents
+borkum_riff,Borkum Riffgrund,North Sea,54.00,6.50,wind_offshore
+helgoland,Helgoland cluster,North Sea,54.45,7.70,wind_offshore
+arkona,Arkona basin,Baltic Sea,54.78,14.12,wind_offshore
+husum,Husum,Schleswig-Holstein,54.47,9.05,wind_onshore
+cloppenburg,Cloppenburg,Niedersachsen,52.85,8.05,wind_onshore
+prenzlau,Prenzlau,Brandenburg,53.32,13.86,wind_onshore
+magdeburg,Magdeburg,Sachsen-Anhalt,52.13,11.62,wind_onshore
+straubing,Straubing,Bayern,48.88,12.57,solar
+ulm,Ulm,Baden-Württemberg,48.40,9.99,solar
+cottbus,Cottbus,Brandenburg,51.76,14.33,solar
+essen,Essen,Nordrhein-Westfalen,51.46,7.01,demand
+berlin,Berlin,Berlin,52.52,13.41,demand
+hamburg,Hamburg,Hamburg,53.55,9.99,demand
+muenchen,München,Bayern,48.14,11.58,demand

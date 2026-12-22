@@ -1,0 +1,33 @@
+name: strom
+version: 1.0.0
+profile: strom
+
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+clean-targets: [target, logs]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  strom:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  strom:
+    +schema: reference
+
+data_tests:
+  strom:
+    +store_failures: true
+    +schema: failures

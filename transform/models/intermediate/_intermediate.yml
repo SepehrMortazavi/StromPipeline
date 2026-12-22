@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: int_power_hourly
+    description: All power series as hourly means.
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [hour_utc, series_name]
+    columns:
+      - name: readings
+        description: Number of quarter hours behind the mean. Four is complete.
+        data_tests:
+          - within_range:
+              arguments: { min_value: 4, max_value: 4 }
+              config:
+                severity: warn
+  - name: int_prices_hourly
+    description: Hourly mean of the day ahead price.
+    columns:
+      - name: hour_utc
+        data_tests: [unique, not_null]
+  - name: int_weather_hourly
+    description: Weather indicators for Germany, averaged over the matching reference locations.
+    columns:
+      - name: hour_utc
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: quarter_hours_become_one_hour
+    model: int_prices_hourly
+    given:
+      - input: ref('stg_prices')
+        rows:
+          - { measured_at: "2026-06-01 10:00+00", price_eur_mwh: 10 }
+          - { measured_at: "2026-06-01 10:15+00", price_eur_mwh: 20 }
+          - { measured_at: "2026-06-01 10:30+00", price_eur_mwh: 30 }
+          - { measured_at: "2026-06-01 10:45+00", price_eur_mwh: 40 }
+          - { measured_at: "2025-06-01 10:00+00", price_eur_mwh: 80 }
+    expect:
+      rows:
+        - { hour_utc: "2026-06-01 10:00+00", price_eur_mwh: 25 }
+        - { hour_utc: "2025-06-01 10:00+00", price_eur_mwh: 80 }

@@ -1,0 +1,141 @@
+version: 2
+
+models:
+  - name: dim_production_type
+    description: Generation technologies.
+    columns:
+      - name: production_type
+        description: Identifier of the technology.
+        data_tests: [unique, not_null]
+      - name: category
+        description: Group used in reports.
+        data_tests: [not_null]
+      - name: renewable_fraction
+        description: Part of the generation that counts as renewable.
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: { min_value: 0, max_value: 1 }
+
+  - name: dim_date
+    description: Local calendar days, including the length of the day in hours.
+    columns:
+      - name: date_local
+        description: Calendar day in Germany.
+        data_tests: [unique, not_null]
+      - name: hours_in_day
+        description: 24, or 23 and 25 on the days when the clock changes.
+        data_tests:
+          - within_range:
+              arguments: { min_value: 23, max_value: 25 }
+
+  - name: fct_generation_hourly
+    description: Generation per hour and technology. Built incrementally.
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [hour_utc, production_type]
+    columns:
+      - name: hour_utc
+        description: Start of the hour.
+        data_tests: [not_null]
+      - name: production_type
+        description: Technology.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_production_type')
+                field: production_type
+      - name: generation_mwh
+        description: Net electricity generation.
+        data_tests:
+          - not_null
+          - within_range:
+              arguments: { min_value: -500, max_value: 120000 }
+      - name: source_loaded_at
+        description: Latest load time of the readings behind this row.
+
+  - name: fct_market_hourly
+    description: One row per hour with price, load, generation and weather.
+    columns:
+      - name: hour_utc
+        description: Start of the hour.
+        data_tests: [unique, not_null]
+      - name: date_local
+        description: Calendar day in Germany.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_local
+      - name: price_eur_mwh
+        description: Day ahead price.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: load_mwh
+        description: Electricity demand on the public grid.
+        data_tests:
+          - within_range:
+              arguments: { min_value: 15000, max_value: 110000 }
+      - name: residual_load_mwh
+        description: Load that is left after wind and solar.
+      - name: renewable_share_of_load
+        description: Renewable generation divided by load. It can exceed 1.
+        data_tests:
+          - within_range:
+              arguments: { min_value: 0, max_value: 2 }
+
+  - name: mart_market_daily
+    description: Daily summary of the market, by local calendar day.
+    columns:
+      - name: date_local
+        description: Calendar day in Germany.
+        data_tests: [unique, not_null]
+      - name: negative_price_hours
+        description: Number of hours with a mean price below zero.
+      - name: renewable_share_of_load
+        description: Renewable generation divided by load.
+
+  - name: mart_capture_monthly
+    description: What each technology earns on the day ahead market, compared with the average price.
+    data_tests:
+      - unique_together:
+          arguments:
+            columns: [month_local, production_type]
+    columns:
+      - name: capture_price_eur_mwh
+        description: Average price weighted by the generation of the technology.
+      - name: capture_rate
+        description: Capture price divided by the average price. Empty if that price is not positive.
+      - name: share_at_negative_prices
+        description: Share of the generation in hours with a negative price.
+        data_tests:
+          - within_range:
+              arguments: { min_value: 0, max_value: 1 }
+
+unit_tests:
+  - name: capture_price_is_weighted_by_generation
+    model: mart_capture_monthly
+    given:
+      - input: ref('fct_generation_hourly')
+        rows:
+          - { hour_utc: "2026-06-01 10:00+00", production_type: solar, generation_mwh: 30 }
+          - { hour_utc: "2026-06-01 20:00+00", production_type: solar, generation_mwh: 10 }
+      - input: ref('fct_market_hourly')
+        rows:
+          - { hour_utc: "2026-06-01 10:00+00", date_local: 2026-06-01, price_eur_mwh: -20 }
+          - { hour_utc: "2026-06-01 20:00+00", date_local: 2026-06-01, price_eur_mwh: 100 }
+      - input: ref('dim_date')
+        rows:
+          - { date_local: 2026-06-01, month_local: 2026-06-01 }
+    expect:
+      rows:
+        - production_type: solar
+          baseload_price_eur_mwh: 40
+          capture_price_eur_mwh: 10
+          capture_rate: 0.25
+          share_at_negative_prices: 0.75

@@ -1,0 +1,35 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Tables written by the Python loader.
+    config:
+      loaded_at_field: measured_at
+      freshness:
+        warn_after: { count: 36, period: hour }
+        error_after: { count: 72, period: hour }
+    tables:
+      - name: power_readings
+        description: Production, load and indicators per quarter hour from Energy-Charts.
+        columns:
+          - name: series_name
+            description: Name of the series as published.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: ref('production_types')
+                    field: series_name
+                  config:
+                    severity: warn
+      - name: price_readings
+        description: Day ahead prices from Energy-Charts, originally from SMARD.
+      - name: weather_readings
+        description: Hourly weather model output from Open-Meteo.
+        columns:
+          - name: location_id
+            description: Reference location.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: ref('weather_locations')
+                    field: location_id

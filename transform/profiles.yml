@@ -1,0 +1,13 @@
+strom:
+  target: default
+  outputs:
+    default:
+      type: postgres
+      host: "{{ env_var('STROM_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('STROM_DB_PORT', '5432') | as_number }}"
+      dbname: "{{ env_var('STROM_DB_NAME', 'strom') }}"
+      user: "{{ env_var('STROM_DB_USER', 'strom') }}"
+      password: "{{ env_var('STROM_DB_PASSWORD', '') }}"
+      sslmode: "{{ env_var('STROM_DB_SSLMODE', 'prefer') }}"
+      schema: public
+      threads: 4

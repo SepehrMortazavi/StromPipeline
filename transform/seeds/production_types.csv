@@ -1,0 +1,23 @@
+series_name,series_kind,production_type,category,renewable_fraction
+Wind onshore,generation,wind_onshore,wind,1
+Wind offshore,generation,wind_offshore,wind,1
+Solar,generation,solar,solar,1
+Biomass,generation,biomass,other_renewable,1
+Hydro Run-of-River,generation,hydro_run_of_river,other_renewable,1
+Hydro water reservoir,generation,hydro_reservoir,other_renewable,1
+Geothermal,generation,geothermal,other_renewable,1
+Waste,generation,waste,other,0.5
+Others,generation,others,other,0
+Hydro pumped storage,generation,pumped_storage,other,0
+Nuclear,generation,nuclear,nuclear,0
+Fossil brown coal / lignite,generation,lignite,fossil,0
+Fossil hard coal,generation,hard_coal,fossil,0
+Fossil gas,generation,gas,fossil,0
+Fossil coal-derived gas,generation,coal_gas,fossil,0
+Fossil oil,generation,oil,fossil,0
+Hydro pumped storage consumption,consumption,,,
+Cross border electricity trading,exchange,,,
+Load,load,,,
+Residual load,indicator,,,
+Renewable share of load,indicator,,,
+Renewable share of generation,indicator,,,
