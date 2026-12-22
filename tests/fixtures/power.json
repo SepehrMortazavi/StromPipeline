@@ -1,0 +1,27 @@
+{
+  "unix_seconds": [1796079600, 1796080500, 1796081400],
+  "production_types": [
+    { "name": "Hydro pumped storage consumption", "data": [-784.0, -758.6, -1121.5] },
+    { "name": "Cross border electricity trading", "data": [-3061.4, -3216.0, -3044.7] },
+    { "name": "Hydro Run-of-River", "data": [1313.1, 1305.1, 1304.3] },
+    { "name": "Biomass", "data": [4344.0, 4332.4, 4315.5] },
+    { "name": "Fossil brown coal / lignite", "data": [9323.6, 9341.3, 9236.4] },
+    { "name": "Fossil hard coal", "data": [5473.1, 5395.7, 5341.2] },
+    { "name": "Fossil oil", "data": [360.4, 398.2, 384.3] },
+    { "name": "Fossil coal-derived gas", "data": [346.8, 354.9, 356.2] },
+    { "name": "Fossil gas", "data": [14781.6, 14320.6, 13958.8] },
+    { "name": "Geothermal", "data": [13.2, 13.2, 13.2] },
+    { "name": "Hydro water reservoir", "data": [24.9, 22.4, 22.4] },
+    { "name": "Hydro pumped storage", "data": [641.8, 630.4, 598.5] },
+    { "name": "Others", "data": [219.2, 218.9, 219.0] },
+    { "name": "Waste", "data": [1263.9, 1261.7, 1269.6] },
+    { "name": "Wind offshore", "data": [5256.4, 5267.1, 5127.1] },
+    { "name": "Wind onshore", "data": [14481.1, 14536.4, 14616.4] },
+    { "name": "Solar", "data": [0.0, 0.0, 0.0] },
+    { "name": "Load", "data": [57118.7, 56581.6, 55970.4] },
+    { "name": "Residual load", "data": [37381.1, 36778.1, 36227.0] },
+    { "name": "Renewable share of load", "data": [45.6, 46.1, 46.5] },
+    { "name": "Renewable share of generation", "data": [45.5, 45.9, 46.3] }
+  ],
+  "deprecated": false
+}
