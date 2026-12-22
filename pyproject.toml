@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "strompipeline"
+version = "1.0.0"
+description = "Scheduled data pipeline for the German electricity market: API ingestion, PostgreSQL, dbt and data quality checks"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Seyed Sepehr Mortazavi" }]
+keywords = ["data engineering", "dbt", "postgresql", "electricity", "etl"]
+dependencies = [
+    "boto3>=1.40",
+    "dbt-core>=1.10,<1.13",
+    "dbt-postgres>=1.9,<1.12",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.9",
+    "structlog>=25.1",
+    "tenacity>=9.1",
+    "typer>=0.16",
+]
+
+[project.optional-dependencies]
+dev = [
+    "boto3-stubs[s3]>=1.40",
+    "moto[s3]>=5.1",
+    "mypy>=1.16",
+    "pytest>=8.4",
+    "pytest-cov>=6.2",
+    "respx>=0.22",
+    "ruff>=0.12",
+]
+
+[project.scripts]
+strom = "strompipeline.cli:app"
+
+[project.urls]
+Repository = "https://github.com/SepehrMortazavi/StromPipeline"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/strompipeline"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S", "PTH", "PL"]
+ignore = ["PLR0913"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "PLR2004"]
+
+[tool.mypy]
+strict = true
+packages = ["strompipeline"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["integration: needs a running PostgreSQL server"]
